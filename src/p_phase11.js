@@ -27,7 +27,7 @@ startMic=function(btn){
 function importCard(m){
   return `<div class="card box importcard" id="m-import">
    <div class="lbl">Recorded it in Granola or Wispr Flow?</div>
-   <div>Copy the meeting notes or transcript there, paste it here, and Munger turns it into discussion points, decisions, action reviews and new actions for you to check.</div>
+   <div>Copy the meeting notes or transcript there, paste it here, and Muster turns it into discussion points, decisions, action reviews and new actions for you to check.</div>
    <div class="fields" style="margin-top:6px"><div class="fld"><label for="m11Text">Paste notes or transcript</label><textarea id="m11Text" rows="5" placeholder="Paste from Granola or Wispr Flow…"></textarea></div></div>
    <div style="display:grid;grid-template-columns:2fr 1fr;gap:8px"><button class="btn primary" data-act="m11-go">${ic("spark",18)} Turn into minutes</button><button class="btn" data-act="m11-notes">Just save as notes</button></div>
   </div>`;

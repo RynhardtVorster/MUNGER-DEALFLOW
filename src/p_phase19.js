@@ -115,7 +115,7 @@ loadSettings=async function(){
   return base().replace(/<label for="p(\d+)">Team member (\d+)<\/label><input id="p\1" ([^>]*)>/g,(all,i,n,rest)=>{ const name=S.partners[+i]||"";
       return `<label for="p${i}">Team member ${n}</label><input id="p${i}" ${rest} placeholder="Name"><input id="pe${i}" type="email" inputmode="email" autocapitalize="off" autocomplete="off" placeholder="Email for meeting invites" value="${esc(teamEmail(name))}" style="margin-top:6px" ${admin?"":"disabled"} aria-label="Email for team member ${n}">`; })
     .replace(">Save team names<",">Save team names and emails<")
-    .replace('<div class="fsec">Munger team</div>','<div class="fsec">Munger team</div><p class="tag" style="margin:0 2px 8px">Names and emails. The emails are used to send target-meeting invites.</p>'); }; }
+    .replace('<div class="fsec">Muster team</div>','<div class="fsec">Muster team</div><p class="tag" style="margin:0 2px 8px">Names and emails. The emails are used to send target-meeting invites.</p>'); }; }
 document.addEventListener("click",async e=>{ const t=e.target.closest('[data-act="save-partners"]'); if(!t) return; e.preventDefault(); e.stopImmediatePropagation();
   const names=[], emails={}; for(let i=0;i<12;i++){ const n=$("#p"+i)?.value.trim(); if(!n) continue; names.push(n); const em=($("#pe"+i)?.value||"").trim().toLowerCase();
     if(em){ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){ toast(`Check the email for ${n}`); $("#pe"+i).focus(); return; } emails[n]=em; } }
@@ -169,13 +169,13 @@ function schedRead(){ const d=$("#sDate").value; if(!d){ toast("Pick a date"); r
     targets:[...document.querySelectorAll('input[name=sT]:checked')].map(x=>x.value), invitees:[...document.querySelectorAll('input[name=sWho]:checked')].map(x=>x.value)}; }
 function inviteBody(M){
   const T=(M.targets||[]).map(id=>S.companies.get(id)?.name).filter(Boolean); const open=S.commitments.filter(x=>x.status==="open").length;
-  return ["Munger target meeting","","Agenda",`1. Last time's actions (${open} open)`,`2. Targets${T.length?": "+T.join(", "):""}`,"3. New prospects – which become targets",`4. Discussion${M.agenda?": "+M.agenda:""}`,"5. New actions and the next meeting","",
-    M.place?`Where: ${M.place}`:"", `Open the meeting in the Munger app: ${location.origin+location.pathname}#meeting`].filter(Boolean).join("\n").replace("\nAgenda","\n\nAgenda").replace(/\n(Where|Open)/,"\n\n$1"); }
+  return ["Muster target meeting","","Agenda",`1. Last time's actions (${open} open)`,`2. Targets${T.length?": "+T.join(", "):""}`,"3. New prospects – which become targets",`4. Discussion${M.agenda?": "+M.agenda:""}`,"5. New actions and the next meeting","",
+    M.place?`Where: ${M.place}`:"", `Open the meeting in the Muster app: ${location.origin+location.pathname}#meeting`].filter(Boolean).join("\n").replace("\nAgenda","\n\nAgenda").replace(/\n(Where|Open)/,"\n\n$1"); }
 function meetTimes(M){ const s=new Date(`${M.next}T${M.time||"09:00"}:00`); const e=new Date(s.getTime()+(Number(M.duration)||60)*60000); return {s,e}; }
 const utcStamp=d=>d.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"");
 function inviteLinks(M){
   const {s,e}=meetTimes(M); const emails=(M.invitees||[]).map(teamEmail).filter(Boolean); const mine=(S.me?.email||"").toLowerCase();
-  const others=emails.filter(x=>x.toLowerCase()!==mine); const title="Munger target meeting"; const body=inviteBody(M); const enc=encodeURIComponent;
+  const others=emails.filter(x=>x.toLowerCase()!==mine); const title="Muster target meeting"; const body=inviteBody(M); const enc=encodeURIComponent;
   return {emails:others, title, body,
     google:`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${enc(title)}&dates=${utcStamp(s)}/${utcStamp(e)}&details=${enc(body)}&location=${enc(M.place||"")}${others.length?`&add=${enc(others.join(","))}`:""}`,
     outlook:`https://outlook.office.com/calendar/0/deeplink/compose?path=%2Fcalendar%2Faction%2Fcompose&rru=addevent&subject=${enc(title)}&startdt=${enc(s.toISOString())}&enddt=${enc(e.toISOString())}&location=${enc(M.place||"")}&body=${enc(body)}${others.length?`&to=${enc(others.join(","))}`:""}`,
@@ -183,12 +183,12 @@ function inviteLinks(M){
 function icsText(M){
   const {s,e}=meetTimes(M); const L=inviteLinks(M); const esc2=t=>String(t||"").replace(/\\/g,"\\\\").replace(/\n/g,"\\n").replace(/([,;])/g,"\\$1");
   const fold=line=>{ const out=[]; let x=line; while(x.length>73){ out.push(x.slice(0,73)); x=" "+x.slice(73); } out.push(x); return out.join("\r\n"); };
-  const me=S.me; const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Munger//Deal Flow//EN","CALSCALE:GREGORIAN","METHOD:PUBLISH","BEGIN:VEVENT",
+  const me=S.me; const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Muster//Deal Flow//EN","CALSCALE:GREGORIAN","METHOD:PUBLISH","BEGIN:VEVENT",
     `UID:munger-target-${M.next.replace(/-/g,"")}@munger-dealflow`,`DTSTAMP:${utcStamp(new Date())}`,`DTSTART:${utcStamp(s)}`,`DTEND:${utcStamp(e)}`,
     `SUMMARY:${esc2(L.title)}`, M.place?`LOCATION:${esc2(M.place)}`:"", `DESCRIPTION:${esc2(L.body)}`,
     me?.email?`ORGANIZER;CN=${esc2(me.name||me.email)}:mailto:${me.email}`:"",
     ...(M.invitees||[]).map(p=>teamEmail(p)?`ATTENDEE;CN=${esc2(p)};ROLE=REQ-PARTICIPANT;RSVP=TRUE:mailto:${teamEmail(p)}`:""),
-    "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Munger target meeting","TRIGGER:-PT1H","END:VALARM","END:VEVENT","END:VCALENDAR"].filter(Boolean);
+    "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Muster target meeting","TRIGGER:-PT1H","END:VALARM","END:VEVENT","END:VCALENDAR"].filter(Boolean);
   return lines.map(fold).join("\r\n")+"\r\n"; }
 function inviteModal(){ const M=S.meet; if(!M?.next) return; const L=inviteLinks(M);
   showModal(`${ovHead("Send the invites",`<button class="hbtn" data-act="close-modal">Done</button>`)}<div class="ovb">
@@ -209,8 +209,8 @@ document.addEventListener("click",async e=>{ const t=e.target.closest("[data-act
     t.disabled=true; const {error}=await sb.from("settings").upsert({key:"meeting", value:M}); t.disabled=false; if(error){ writeErr(error); return; }
     S.meet=M; S.meetNext=M.next; queueRender(); toast(`Target meeting set for ${fmtD(M.next)} at ${M.time}`); if(t.dataset.k==="invite") inviteModal(); else closeModal(); }
   if(a==="m19-sent"){ setTimeout(markSent,300); }
-  if(a==="m19-ics"){ e.preventDefault(); const M=S.meet; const name=`Munger target meeting ${M.next}.ics`; const file=new File([icsText(M)],name,{type:"text/calendar"});
-    if(navigator.canShare && navigator.canShare({files:[file]})){ try{ await navigator.share({files:[file],title:"Munger target meeting",text:`${fmtD(M.next)} at ${M.time}`}); markSent(); return; }catch(err){ if(err && err.name==="AbortError") return; } }
+  if(a==="m19-ics"){ e.preventDefault(); const M=S.meet; const name=`Muster target meeting ${M.next}.ics`; const file=new File([icsText(M)],name,{type:"text/calendar"});
+    if(navigator.canShare && navigator.canShare({files:[file]})){ try{ await navigator.share({files:[file],title:"Muster target meeting",text:`${fmtD(M.next)} at ${M.time}`}); markSent(); return; }catch(err){ if(err && err.name==="AbortError") return; } }
     const u=URL.createObjectURL(file); const x=document.createElement("a"); x.href=u; x.download=name; document.body.appendChild(x); x.click(); setTimeout(()=>{ URL.revokeObjectURL(u); x.remove(); },800); markSent(); }
 });
 
@@ -417,7 +417,7 @@ listRows=function(){
   const pchips=`<div class="sec" style="margin-top:0"><h2>Only people at partner firms</h2></div><div class="chips">${Object.entries(PKINDS).map(([k,l])=>`<button class="chip ${L.pkinds.includes(k)?"on":""}" data-act="l-pkind" data-k="${k}">${esc(l)}s <span class="n">${firms(k)}</span></button>`).join("")}</div>`;
   const rows=listRows(); const emails=rows.filter(r=>r.email); const D=S.mailDraft; const B=40; const batches=Math.ceil(emails.length/B);
   const composer=`<div class="sec"><h2>Write the mailer</h2></div>
-   <div class="fields"><div class="fld"><label for="mdSubj">Subject</label><input id="mdSubj" value="${esc(D.subject)}" placeholder="e.g. Munger – partnering on deals in 2027"></div>
+   <div class="fields"><div class="fld"><label for="mdSubj">Subject</label><input id="mdSubj" value="${esc(D.subject)}" placeholder="e.g. Muster – partnering on deals in 2027"></div>
    ${fldNote("mdBody","Message",D.body,"Write your message. {first name} becomes each person's first name in a mail merge.",8)}</div>
    <p class="tag" style="margin:6px 4px 0">Saved on this phone as you type. ${emails.length} ${emails.length===1?"person":"people"} with email on this list.</p>
    ${emails.length?`<div class="lbl" style="margin:12px 4px 6px">Send it</div>
@@ -454,7 +454,7 @@ document.addEventListener("click",e=>{ const t=e.target.closest('[data-act="new-
   const first=k.name.split(" ")[0];
   showModal(`${ovHead("Add a business",`<button class="hbtn" data-act="close-modal">Cancel</button>`)}<div class="ovb"><div class="choice">
    <button type="button" data-act="lead-pick" data-k="lead" data-id="${esc(id)}"><span class="ci">${ic("bizplus",24)}</span><span><b>A lead ${esc(first)} introduced</b><span>Someone else's business ${esc(first)} brought to us. It counts as ${esc(first)}'s lead.</span></span></button>
-   <button type="button" data-act="lead-pick" data-k="own" data-id="${esc(id)}"><span class="ci">${ic("biz",24)}</span><span><b>${esc(first)}'s own business</b><span>The company ${esc(first)} owns, if it isn't in Munger yet.</span></span></button>
+   <button type="button" data-act="lead-pick" data-k="own" data-id="${esc(id)}"><span class="ci">${ic("biz",24)}</span><span><b>${esc(first)}'s own business</b><span>The company ${esc(first)} owns, if it isn't in Muster yet.</span></span></button>
   </div></div>`, true);
 },true);
 
@@ -484,7 +484,7 @@ function famRead19(){ return [...document.querySelectorAll(".famrow19")].map(r=>
   return r; }; }
 
 /* ---------- 14. Show the app version in settings ---------- */
-{ const base=vSettings; vSettings=function(){ return base()+`<p class="tag" style="text-align:center;margin-top:14px">Munger app ${typeof APP_V!=="undefined"?APP_V:""} · updates load by themselves when you open the app</p>`; }; }
+{ const base=vSettings; vSettings=function(){ return base()+`<p class="tag" style="text-align:center;margin-top:14px">Muster app ${typeof APP_V!=="undefined"?APP_V:""} · updates load by themselves when you open the app</p>`; }; }
 
 /* ---------- 15. A person's lead type follows their tags: Owner > Potential hire > Great contact > Employee ---------- */
 { const base=tierOf; tierOf=function(k){ const t=k&&Array.isArray(k.tags)? k.tags.filter(x=>TIERS[x]) : []; return t.length? TIER_PRIO.find(x=>t.includes(x)) : base(k); }; }
@@ -549,7 +549,7 @@ otherRolesFields=function(k){ return `<div class="fsec">Also owns or works at</d
   <div id="xr19Panel" class="card box xr19panel" hidden></div>`; };
 function xrPanel(){ const P=$("#xr19Panel"); if(!P) return; P.hidden=false; P.innerHTML=`
   <div class="fields"><div class="fld"><label for="xrRole">Their role there</label><select id="xrRole">${opts(XR_ROLES,"Owner")}</select></div></div>
-  <div class="seg" style="margin:10px 0"><button type="button" class="on" data-act="xr19-mode" data-k="find">Already in Munger</button><button type="button" data-act="xr19-mode" data-k="new">New company</button></div>
+  <div class="seg" style="margin:10px 0"><button type="button" class="on" data-act="xr19-mode" data-k="find">Already in Muster</button><button type="button" data-act="xr19-mode" data-k="new">New company</button></div>
   <div id="xrFind"><input type="search" id="xrQ" class="ss-input" placeholder="Type the company name…" autocomplete="off"><div id="xrHits" class="group"></div></div>
   <div id="xrNew" hidden><div class="fields"><div class="fld"><label for="xrName">Company name</label><input id="xrName" autocapitalize="words" autocomplete="off" placeholder="e.g. Van der Walt Boerdery"></div>
    <div class="fld"><label for="xrKind">What is it?</label><select id="xrKind">${opts(XR_KINDS.map(([v,l])=>({v,l})),"network")}</select></div>
@@ -561,11 +561,11 @@ function xrTaken(){ return new Set([$("#kCoPick")?.value, ...[...document.queryS
 function xrHits(q){ const box=$("#xrHits"); if(!box) return; const taken=xrTaken(); const w=ssNorm(q).trim().split(/\s+/).filter(Boolean);
   const L=companies().filter(c=>!taken.has(c.id) && w.every(x=>ssNorm(c.name+" "+(c.tradingAs||"")).includes(x))).sort((a,b)=>a.name.localeCompare(b.name)).slice(0,8);
   box.innerHTML= L.map(c=>`<button type="button" class="rowi" data-act="xr19-pick" data-id="${esc(c.id)}"><span class="avatar biz">${ic(isPartnerCo(c)?"bank":"biz",18)}</span><span class="main"><span class="t1" style="display:block">${esc(c.name)}</span><span class="t2" style="display:block">${esc([xrLabel(c),c.town].filter(Boolean).join(" · "))}</span></span></button>`).join("")
-   + (q.trim()? `<button type="button" class="rowi" data-act="xr19-mode" data-k="new" data-name="${esc(q.trim())}"><span class="avatar biz">${ic("plus",18)}</span><span class="main"><span class="t1" style="display:block">Add “${esc(q.trim())}” as a new company</span><span class="t2" style="display:block">Not in Munger yet</span></span></button>` : (L.length?"":`<div class="rowi tag">No companies yet – add a new one.</div>`)); }
+   + (q.trim()? `<button type="button" class="rowi" data-act="xr19-mode" data-k="new" data-name="${esc(q.trim())}"><span class="avatar biz">${ic("plus",18)}</span><span class="main"><span class="t1" style="display:block">Add “${esc(q.trim())}” as a new company</span><span class="t2" style="display:block">Not in Muster yet</span></span></button>` : (L.length?"":`<div class="rowi tag">No companies yet – add a new one.</div>`)); }
 function xrAdd(e){ $("#xr19List").insertAdjacentHTML("beforeend",xrEntry(e)); $("#xr19Panel").hidden=true; $("#xr19Panel").innerHTML=""; }
 document.addEventListener("input",e=>{ if(e.target.id==="xrQ") xrHits(e.target.value);
   if(e.target.id==="xrName"){ const nm=e.target.value.trim(); const L=nm.length>2? fuzzyCompanies(nm).slice(0,3) : []; const ex=companies().find(c=>normName(c.name)===normName(nm));
-    $("#xrSim").innerHTML= ex? `<div>Already in Munger: <b>${esc(ex.name)}</b> <button type="button" class="btn sm" data-act="xr19-pick" data-id="${esc(ex.id)}">Use it</button></div>` : L.map(c=>`<div>Did you mean <b>${esc(c.name)}</b>? <button type="button" class="btn sm" data-act="xr19-pick" data-id="${esc(c.id)}">Use it</button></div>`).join(""); } });
+    $("#xrSim").innerHTML= ex? `<div>Already in Muster: <b>${esc(ex.name)}</b> <button type="button" class="btn sm" data-act="xr19-pick" data-id="${esc(ex.id)}">Use it</button></div>` : L.map(c=>`<div>Did you mean <b>${esc(c.name)}</b>? <button type="button" class="btn sm" data-act="xr19-pick" data-id="${esc(c.id)}">Use it</button></div>`).join(""); } });
 document.addEventListener("click",e=>{ const t=e.target.closest('[data-act^="xr19-"]'); if(!t) return; e.preventDefault(); const a=t.dataset.act;
   if(a==="xr19-open") xrPanel();
   if(a==="xr19-close"){ $("#xr19Panel").hidden=true; $("#xr19Panel").innerHTML=""; }
@@ -573,7 +573,7 @@ document.addEventListener("click",e=>{ const t=e.target.closest('[data-act^="xr1
   if(a==="xr19-mode"){ const nw=t.dataset.k==="new"; document.querySelectorAll('#xr19Panel .seg button').forEach(b=>b.classList.toggle("on",b.dataset.k===t.dataset.k)); $("#xrFind").hidden=nw; $("#xrNew").hidden=!nw; if(nw){ if(t.dataset.name) $("#xrName").value=t.dataset.name; $("#xrName").focus(); $("#xrName").dispatchEvent(new Event("input",{bubbles:true})); } else $("#xrQ").focus(); }
   if(a==="xr19-pick"){ const id=t.dataset.id; if(xrTaken().has(id)){ toast("Already linked"); return; } xrAdd({companyId:id, role:$("#xrRole").value}); }
   if(a==="xr19-addnew"){ const nm=$("#xrName").value.trim(); if(!nm){ toast("Type the company name"); $("#xrName").focus(); return; }
-    const ex=companies().find(c=>normName(c.name)===normName(nm)); if(ex){ xrAdd({companyId:ex.id, role:$("#xrRole").value}); toast(`${ex.name} is already in Munger – linked to it`); return; }
+    const ex=companies().find(c=>normName(c.name)===normName(nm)); if(ex){ xrAdd({companyId:ex.id, role:$("#xrRole").value}); toast(`${ex.name} is already in Muster – linked to it`); return; }
     xrAdd({newName:nm, newKind:$("#xrKind").value, newTown:$("#xrTown").value.trim(), role:$("#xrRole").value}); }
 });
 otherRolesRead=function(){ const main=($("#kCoPick")&&$("#kCoPick").value)||""; return {otherRoles:[...document.querySelectorAll(".xr19")].map(x=>({companyId:x.dataset.co, role:x.dataset.role})).filter(r=>r.companyId && r.companyId!==main).filter((r,i,a)=>a.findIndex(x=>x.companyId===r.companyId)===i)}; };
@@ -600,12 +600,12 @@ document.addEventListener("change",async e=>{ const t=e.target;
     if(!R.length){ t.checked=true; toast("At least one partner must be responsible"); return; }
     if(await dbUpdate("companies/"+id,{responsible:R})) toast(`Responsible: ${R.map(p=>p.split(" ")[0]).join(" & ")}`); } });
 
-/* ---------- 22. Network company (not to buy): no Munger / stage / check-in / sale-signal questions ---------- */
+/* ---------- 22. Network company (not to buy): no Muster / stage / check-in / sale-signal questions ---------- */
 function markNoOther(){ const f=$("#dealForm"); if(!f || f.dataset.no19) return; f.dataset.no19="1";
   const fs=[...f.querySelectorAll(".fsec")];
   const tag=el=>el&&el.classList.add("noother");
   fs.forEach(s=>{ const t=s.textContent.trim();
-    if(t==="Munger"){ tag(s); tag(s.nextElementSibling); }
+    if(t==="Muster"){ tag(s); tag(s.nextElementSibling); }
     if(t==="Who brought it to us?") tag(s.parentElement);
     if(t==="Sale signals") tag(s.parentElement);
     if(/^Mandate fit/.test(t)){ tag(s); tag(s.nextElementSibling); } });
@@ -628,7 +628,7 @@ function linkModal(mode,id){
   const what= mode==="k"? "company" : "person";
   showModal(`${ovHead(mode==="k"?`Link ${first} to a company`:`Add someone at ${rec.name}`,`<button class="hbtn" data-act="close-modal">Cancel</button>`)}<div class="ovb">
    <div class="fields"><div class="fld"><label for="lnRole">${mode==="k"?`${esc(first)}'s role there`:"Their role"}</label><select id="lnRole">${opts(XR_ROLES,"Owner")}</select></div></div>
-   <div class="seg" style="margin:10px 0"><button type="button" class="on" data-act="ln-mode" data-k="find">Already in Munger</button><button type="button" data-act="ln-mode" data-k="new">New ${what}</button></div>
+   <div class="seg" style="margin:10px 0"><button type="button" class="on" data-act="ln-mode" data-k="find">Already in Muster</button><button type="button" data-act="ln-mode" data-k="new">New ${what}</button></div>
    <div id="lnFind"><input type="search" id="lnQ" class="ss-input" placeholder="Type a ${what} name…" autocomplete="off"><div id="lnHits" class="group"></div></div>
    <div id="lnNew" hidden><div class="fields">${mode==="k"?`
      <div class="fld"><label for="lnName">Company name</label><input id="lnName" autocapitalize="words" autocomplete="off"></div>
@@ -649,7 +649,7 @@ function lnHits(mode,id,q){ const box=$("#lnHits"); if(!box) return; const taken
   const L=pool.filter(x=>w.every(t=>ssNorm(x.name+" "+(x.tradingAs||"")).includes(t))).sort((a,b)=>a.name.localeCompare(b.name)).slice(0,8);
   const sub=x=> mode==="k"? [xrLabel(x),x.town].filter(Boolean).join(" · ") : (workLine(x)||TIERS[tierOf(x)]?.label||"");
   box.innerHTML=L.map(x=>`<button type="button" class="rowi" data-act="ln-pick" data-mode="${mode}" data-id="${esc(id)}" data-o="${esc(x.id)}">${mode==="k"?`<span class="avatar biz">${ic(isPartnerCo(x)?"bank":"biz",18)}</span>`:avatarP(x)}<span class="main"><span class="t1" style="display:block">${esc(x.name)}</span><span class="t2" style="display:block">${esc(sub(x))}</span></span></button>`).join("")
-   + (q.trim()? `<button type="button" class="rowi" data-act="ln-mode" data-k="new" data-name="${esc(q.trim())}"><span class="avatar biz">${ic("plus",18)}</span><span class="main"><span class="t1" style="display:block">Add “${esc(q.trim())}” as a new ${mode==="k"?"company":"person"}</span><span class="t2" style="display:block">Not in Munger yet</span></span></button>` : (L.length?"":`<div class="rowi tag">Nothing yet – add a new one.</div>`)); }
+   + (q.trim()? `<button type="button" class="rowi" data-act="ln-mode" data-k="new" data-name="${esc(q.trim())}"><span class="avatar biz">${ic("plus",18)}</span><span class="main"><span class="t1" style="display:block">Add “${esc(q.trim())}” as a new ${mode==="k"?"company":"person"}</span><span class="t2" style="display:block">Not in Muster yet</span></span></button>` : (L.length?"":`<div class="rowi tag">Nothing yet – add a new one.</div>`)); }
 async function linkPC(kid,cid,role){ const k=S.contacts.get(kid), c=S.companies.get(cid); if(!k||!c) return false; const by=await myName(); const own=OWNERISH.includes(role);
   const patch={};
   if(k.companyId===cid){ patch.companyRole=role; }
@@ -667,7 +667,7 @@ document.addEventListener("input",e=>{ if(e.target.id==="lnQ"){ const b=document
   if(e.target.id==="lnName"){ const b=document.querySelector('[data-act="ln-addnew"]'); const nm=e.target.value.trim(); const box=$("#lnSim"); if(!box) return;
     if(nm.length<3){ box.innerHTML=""; return; }
     const L= b.dataset.mode==="k"? [companies().find(c=>normName(c.name)===normName(nm)),...fuzzyCompanies(nm)].filter(Boolean) : contacts().filter(k=>normName(k.name)===normName(nm)||ssNorm(k.name).includes(ssNorm(nm)));
-    box.innerHTML=[...new Map(L.map(x=>[x.id,x])).values()].slice(0,3).map(x=>`<div>Already in Munger: <b>${esc(x.name)}</b>? <button type="button" class="btn sm" data-act="ln-pick" data-mode="${b.dataset.mode}" data-id="${esc(b.dataset.id)}" data-o="${esc(x.id)}">Use it</button></div>`).join(""); } });
+    box.innerHTML=[...new Map(L.map(x=>[x.id,x])).values()].slice(0,3).map(x=>`<div>Already in Muster: <b>${esc(x.name)}</b>? <button type="button" class="btn sm" data-act="ln-pick" data-mode="${b.dataset.mode}" data-id="${esc(b.dataset.id)}" data-o="${esc(x.id)}">Use it</button></div>`).join(""); } });
 document.addEventListener("click",async e=>{ const t=e.target.closest('[data-act="link19"],[data-act^="ln-"]'); if(!t) return; e.preventDefault(); e.stopPropagation(); const a=t.dataset.act;
   if(a==="link19"){ if(!S.readOnly) linkModal(t.dataset.mode,t.dataset.id); return; }
   if(a==="ln-mode"){ const nw=t.dataset.k==="new"; document.querySelectorAll('#modal .seg button').forEach(b=>b.classList.toggle("on",b.dataset.k===t.dataset.k)); $("#lnFind").hidden=nw; $("#lnNew").hidden=!nw;
@@ -799,12 +799,12 @@ function ppHTML(ex){ return `<div class="pp19" data-ex="${esc((ex||[]).join(",")
   <div class="ppSel" hidden></div>
   <input type="search" class="ss-input ppQ" placeholder="Type their name…" autocomplete="off" aria-label="Find the family member">
   <div class="ppHits group"></div>
-  <div class="ppNew" hidden><div class="tag" style="margin:2px 4px 6px">New person – they're added to Munger when you save.</div><input class="ppName" placeholder="Full name" autocapitalize="words" autocomplete="off"><input class="ppCell" type="tel" inputmode="tel" placeholder="Cell (optional)" autocomplete="off" style="margin-top:6px"></div></div>`; }
+  <div class="ppNew" hidden><div class="tag" style="margin:2px 4px 6px">New person – they're added to Muster when you save.</div><input class="ppName" placeholder="Full name" autocapitalize="words" autocomplete="off"><input class="ppCell" type="tel" inputmode="tel" placeholder="Cell (optional)" autocomplete="off" style="margin-top:6px"></div></div>`; }
 function ppHits(box){ const q=box.querySelector(".ppQ").value; const ex=new Set(box.dataset.ex.split(",").filter(Boolean)); const w=ssNorm(q).trim().split(/\s+/).filter(Boolean); const hits=box.querySelector(".ppHits");
   if(!w.length){ hits.innerHTML=""; return; }
   const L=contacts().filter(k=>!ex.has(k.id) && w.every(t=>ssNorm(k.name).includes(t))).sort((a,b)=>a.name.localeCompare(b.name)).slice(0,6);
   hits.innerHTML=L.map(k=>`<button type="button" class="rowi" data-act="pp-pick" data-id="${esc(k.id)}">${avatarP(k)}<span class="main"><span class="t1" style="display:block">${esc(k.name)}</span><span class="t2" style="display:block">${esc(workLine(k)||k.town||"")}</span></span></button>`).join("")
-   +`<button type="button" class="rowi" data-act="pp-new"><span class="avatar biz">${ic("plus",18)}</span><span class="main"><span class="t1" style="display:block">Add “${esc(q.trim())}” as a new person</span><span class="t2" style="display:block">Not in Munger yet</span></span></button>`; }
+   +`<button type="button" class="rowi" data-act="pp-new"><span class="avatar biz">${ic("plus",18)}</span><span class="main"><span class="t1" style="display:block">Add “${esc(q.trim())}” as a new person</span><span class="t2" style="display:block">Not in Muster yet</span></span></button>`; }
 function ppSet(box,html,who){ box.querySelector(".ppWho").value=who; const s=box.querySelector(".ppSel"); s.innerHTML=html+` <button type="button" class="linkbtn" data-act="pp-change">Change</button>`; s.hidden=false; box.querySelector(".ppQ").hidden=true; box.querySelector(".ppHits").innerHTML=""; }
 document.addEventListener("input",e=>{ if(e.target.classList?.contains("ppQ")) ppHits(e.target.closest(".pp19")); });
 document.addEventListener("click",e=>{ const t=e.target.closest('[data-act="pp-pick"],[data-act="pp-new"],[data-act="pp-change"]'); if(!t) return; e.preventDefault(); e.stopPropagation(); const box=t.closest(".pp19");
@@ -878,7 +878,7 @@ document.addEventListener("click",async e=>{ const t=e.target.closest('[data-act
   t.disabled=true; const {error}=await sb.rpc("add_member",{p_email:email,p_name:name,p_password:pw,p_admin:$("#mAdmin").checked}); t.disabled=false; if(error){ toast(error.message); return; }
   await loadMembers(); const ps=S.partners.filter(p=>!/^Partner \d$/.test(p)); if(!ps.includes(name)) ps.push(name);
   await dbSet("settings/team",{partners:ps, emails:{...(S.teamEmails||{}), [name]:email}});
-  showOut("Send this to "+name.split(" ")[0], `Munger app: ${location.origin+location.pathname}\nEmail: ${email}\nPassword: ${pw}\n\nOpen the link on your phone or computer, sign in, then add it to your home screen.`); },true);
+  showOut("Send this to "+name.split(" ")[0], `Muster app: ${location.origin+location.pathname}\nEmail: ${email}\nPassword: ${pw}\n\nOpen the link on your phone or computer, sign in, then add it to your home screen.`); },true);
 
 /* ---------- 34. Follow-ups done properly: what actually happened, when, editable, and a clear activity timeline ---------- */
 const ACT={checkin:{l:"We spoke / met",short:"Spoke / met",ic:"✓",pre:"Checked in"},attempt:{l:"No answer / left a message",short:"No answer",ic:"☎",pre:"Tried to reach them"},cancelled:{l:"Cancelled or postponed",short:"Cancelled / postponed",ic:"✕",pre:"Cancelled / postponed"},note:{l:"Just a note",short:"Note",ic:"✎",pre:""},meeting:{l:"Target meeting",short:"Target meeting",ic:"★",pre:""}};

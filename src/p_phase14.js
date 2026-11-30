@@ -24,7 +24,7 @@ function famModal(id){
     <div class="fld"><label for="famNote">Note (optional)</label><input id="famNote" placeholder="e.g. runs the farm with his father"></div>
    </div>
    <div style="margin-top:14px"><button class="btn primary block" data-act="fam-save" data-id="${esc(id)}">Link them</button></div>
-   <p class="tag" style="margin:10px 2px">Family member not in Munger yet? Add them as a person first, then link them here.</p>`:`<div class="card empty">Add the family member as a person first, then link them here.</div>`}
+   <p class="tag" style="margin:10px 2px">Family member not in Muster yet? Add them as a person first, then link them here.</p>`:`<div class="card empty">Add the family member as a person first, then link them here.</div>`}
   </div>`, true);
 }
 /* extra numbers and emails */

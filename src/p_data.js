@@ -22,8 +22,8 @@ function toRow(table, d){
 function writeErr(e){
   console.warn(e);
   const m=(e&&(e.message||e.error_description))||"";
-  if((e&&e.code==="23505")||/duplicate key|unique/i.test(m)){ toast(/compan/i.test(m)?"A business or partner with that name is already in Munger":"Already in Munger: someone has that cell number or email"); }
-  else if(/row-level security|permission denied/i.test(m)){ toast("Your login isn't on the Munger team yet. Ask Rynhardt."); }
+  if((e&&e.code==="23505")||/duplicate key|unique/i.test(m)){ toast(/compan/i.test(m)?"A business or partner with that name is already in Muster":"Already in Muster: someone has that cell number or email"); }
+  else if(/row-level security|permission denied/i.test(m)){ toast("Your login isn't on the Muster team yet. Ask Rynhardt."); }
   else if(/JWT|session/i.test(m)){ toast("Your session expired – sign in again."); showLogin(true); }
   else toast("Couldn't save – check your connection and try again.");
 }
@@ -92,6 +92,6 @@ document.getElementById("loginForm").addEventListener("submit",async e=>{
   btn.disabled=false; btn.textContent="Sign in";
   if(error){ err.textContent= /invalid/i.test(error.message)? "That email and password don't match." : error.message; return; }
   S.session=data.session; S.uid=data.user.id; $("#lPass").value=""; showLogin(false); await startData();
-  if(!S.me){ err.textContent="This login isn't on the Munger team. Ask Rynhardt to add you."; await sb.auth.signOut(); }
+  if(!S.me){ err.textContent="This login isn't on the Muster team. Ask Rynhardt to add you."; await sb.auth.signOut(); }
 });
 

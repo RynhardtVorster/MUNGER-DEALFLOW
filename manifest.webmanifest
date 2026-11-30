@@ -1,7 +1,7 @@
 {
-  "name": "Munger",
-  "short_name": "Munger",
-  "description": "Munger deal flow: people, businesses and check-ins for the partners.",
+  "name": "Muster",
+  "short_name": "Muster",
+  "description": "Muster deal flow: people, businesses and check-ins for the partners.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

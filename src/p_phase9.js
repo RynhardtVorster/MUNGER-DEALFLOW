@@ -36,7 +36,7 @@ function coSimCheck(){
   const w=$("#kCoSim"); if(!w) return; const nm=$("#kCoNew")?.value||""; const vis=!$("#kCoNewW")?.hidden;
   const ex=vis&&nm? companies().find(c=>normName(c.name)===normName(nm)) : null;
   const L=vis? fuzzyCompanies(nm) : [];
-  w.innerHTML= ex? `<div>Already in Munger: <b>${esc(ex.name)}</b> (${esc(coLabel(ex))}) – they'll be linked to it.</div>` : L.map(c=>`<div>Did you mean <b>${esc(c.name)}</b> (${esc(coLabel(c))})? <button type="button" class="btn sm" data-act="co-use" data-id="${esc(c.id)}">Use this</button></div>`).join("");
+  w.innerHTML= ex? `<div>Already in Muster: <b>${esc(ex.name)}</b> (${esc(coLabel(ex))}) – they'll be linked to it.</div>` : L.map(c=>`<div>Did you mean <b>${esc(c.name)}</b> (${esc(coLabel(c))})? <button type="button" class="btn sm" data-act="co-use" data-id="${esc(c.id)}">Use this</button></div>`).join("");
 }
 function useCompany(id){
   const c=S.companies.get(id); if(!c) return; const want=isPartnerCo(c)?"partner":"business";
@@ -53,7 +53,7 @@ function fuzzyBox(formSel, title, msg, list, btns){
   submitDeal=async function(){
     const nm=$("#cName")?.value||""; const L=FORM.coFuzzyOk? [] : fuzzyCompanies(nm, FORM.id);
     if(L.length && !dupCompany(nm, FORM.id)){
-      fuzzyBox("#dealForm","Did you mean…?",`Something similar to <b>${esc(nm)}</b> is already in Munger.`,
+      fuzzyBox("#dealForm","Did you mean…?",`Something similar to <b>${esc(nm)}</b> is already in Muster.`,
         L.map(c=>`<div class="rowi"><span class="main"><span class="t1" style="display:block">${esc(c.name)}</span><span class="t2" style="display:block">${esc([coLabel(c),c.town].filter(Boolean).join(" · "))}</span></span><button class="btn sm primary" data-act="open-dup" data-id="${esc(c.id)}">Open it</button></div>`).join(""),
         `<button class="btn block" data-act="co-fuzzy-ok" data-k="deal">It's a different company – save it</button>`);
       return;
@@ -65,7 +65,7 @@ function fuzzyBox(formSel, title, msg, list, btns){
   submitContact=async function(){
     const W=typeof whereRead==="function"? whereRead() : null;
     if(W && W.isNew && !FORM.coFuzzyOk){ const L=fuzzyCompanies(W.coName);
-      if(L.length){ fuzzyBox("#contactForm","Did you mean…?",`Something similar to <b>${esc(W.coName)}</b> is already in Munger. Link them to it instead?`,
+      if(L.length){ fuzzyBox("#contactForm","Did you mean…?",`Something similar to <b>${esc(W.coName)}</b> is already in Muster. Link them to it instead?`,
         L.map(c=>`<div class="rowi"><span class="main"><span class="t1" style="display:block">${esc(c.name)}</span><span class="t2" style="display:block">${esc(coLabel(c))}</span></span><button class="btn sm primary" data-act="co-use-save" data-id="${esc(c.id)}">Use this</button></div>`).join(""),
         `<button class="btn block" data-act="co-fuzzy-ok" data-k="contact">It's a new company – carry on</button>`); return; } }
     return base();

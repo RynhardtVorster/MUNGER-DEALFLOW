@@ -6,7 +6,7 @@ js='const APP_V="'+v+'";\n'+"\n".join(open(p).read() for p in parts)
 open('index.html','w').write(h+js+'''
 init();
 if("serviceWorker" in navigator){ window.addEventListener("load",()=>{ navigator.serviceWorker.register("sw.js").then(reg=>{ document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") reg.update().catch(()=>{}); }); setInterval(()=>reg.update().catch(()=>{}),30*60*1000); }).catch(()=>{}); });
-  let swReloaded=false; const hadCtl=!!navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(!hadCtl||swReloaded) return; swReloaded=true; if(!document.querySelector("#modal.on")) location.reload(); else toast("A new version of Munger is ready – it loads next time you open the app"); }); }
+  let swReloaded=false; const hadCtl=!!navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(!hadCtl||swReloaded) return; swReloaded=true; if(!document.querySelector("#modal.on")) location.reload(); else toast("A new version of Muster is ready – it loads next time you open the app"); }); }
 </script>
 </body>
 </html>

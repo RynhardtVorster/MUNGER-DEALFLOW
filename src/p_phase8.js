@@ -19,6 +19,6 @@ function dlText(name, text){ const b=new Blob([text],{type:"text/plain;charset=u
 document.addEventListener("change",e=>{ if(e.target.id==="m8Next") saveNextMeeting(e.target.value); });
 document.addEventListener("click",e=>{
   const t=e.target.closest("[data-act]"); if(!t) return; const a=t.dataset.act;
-  if(a==="m8-dl"){ const m=meetById(t.dataset.id); if(m) dlText(`Munger target meeting ${m.held_on}.txt`, minutesText(m)); }
-  if(a==="m8-dl-all"){ const all=S.meetings.filter(x=>x.status==="done").sort((a,b)=>b.held_on.localeCompare(a.held_on)); dlText(`Munger target meetings – all minutes (${today()}).txt`, all.map(minutesText).join("\n\n"+"=".repeat(40)+"\n\n")); }
+  if(a==="m8-dl"){ const m=meetById(t.dataset.id); if(m) dlText(`Muster target meeting ${m.held_on}.txt`, minutesText(m)); }
+  if(a==="m8-dl-all"){ const all=S.meetings.filter(x=>x.status==="done").sort((a,b)=>b.held_on.localeCompare(a.held_on)); dlText(`Muster target meetings – all minutes (${today()}).txt`, all.map(minutesText).join("\n\n"+"=".repeat(40)+"\n\n")); }
 });

@@ -106,7 +106,7 @@ function meetRun(m){
 }
 function minutesText(m){
   const L=[]; const nm=id=>S.companies.get(id)?.name||"?";
-  L.push(`MUNGER TARGET MEETING · ${fmtD(m.held_on)}${m.title?` · ${m.title}`:""}`);
+  L.push(`MUSTER TARGET MEETING · ${fmtD(m.held_on)}${m.title?` · ${m.title}`:""}`);
   if((m.attendees||[]).length) L.push(`Present: ${m.attendees.join(", ")}`);
   const rv=Object.entries(m.review||{}); if(rv.length){ L.push("","Actions reviewed"); rv.forEach(([cid,r])=>{ const c=S.commitments.find(x=>x.id===cid); if(c) L.push(`• ${c.owner}: ${c.action} – ${REV[r.s]?.[0]||r.s}${r.note?` (${r.note})`:""}`); }); }
   const decs=(m.decisions||[]); if(decs.length){ L.push("","Pipeline decisions"); decs.forEach(d=>L.push(`• ${nm(d.companyId)}: ${({chase:"CHASE",keep:"KEEP WARM",drop:"DROP",new:"NEW TARGET"})[d.decision]||d.decision}`)); }

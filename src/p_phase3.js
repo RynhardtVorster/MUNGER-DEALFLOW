@@ -102,7 +102,7 @@ function vToday(){
   const cm=S.commitments.filter(x=>x.status==="open" && cmLive(x) && (!mine || x.owner===me)).sort((a,b)=>(a.due||"9999").localeCompare(b.due||"9999"));
   const weak=contacts().filter(k=>isMineK(k)||k.createdBy===S.uid).map(k=>({k,c:completeness(k)})).filter(x=>x.c.pct<60).sort((a,b)=>a.c.pct-b.c.pct).slice(0,4);
   const thx=thanksDue().filter(k=>!mine||isMineK(k)).slice(0,4);
-  const recent=[...companies().filter(c=>isAcq(c) && !["Munger setup","Munger"].includes(c.createdByName||"")).map(x=>({k:"company",x})),...contacts().map(x=>({k:"contact",x}))].filter(r=>daysSince(r.x.createdAt)<=14).sort((a,b)=>(b.x.createdAt||"").localeCompare(a.x.createdAt||"")).slice(0,8);
+  const recent=[...companies().filter(c=>isAcq(c) && !["Munger setup","Munger","Muster setup","Muster"].includes(c.createdByName||"")).map(x=>({k:"company",x})),...contacts().map(x=>({k:"contact",x}))].filter(r=>daysSince(r.x.createdAt)<=14).sort((a,b)=>(b.x.createdAt||"").localeCompare(a.x.createdAt||"")).slice(0,8);
   const overdue=due.filter(c=>daysUntil(c.nextCheckIn)<0).length;
   return `<div class="ph"><div><div class="eyebrow">${esc(dateTxt)}</div><h1>${greet()}${first?`, ${esc(first)}`:""}</h1></div></div>
   <a class="askbar" href="#ask">${ic("spark",20)}<span>What do you need? Ask the network…</span></a>
@@ -128,7 +128,7 @@ function myWeekText(){
   const me=myPartner(); const due=companies().filter(c=>isOpen(c)&&isMine(c)&&daysUntil(c.nextCheckIn)!==null&&daysUntil(c.nextCheckIn)<=7);
   const kd=peopleCheckins(true).filter(k=>daysUntil(k.nextCheckIn)<=7);
   const cm=S.commitments.filter(x=>x.status==="open"&&cmLive(x)&&x.owner===me); const thx=thanksDue().filter(isMineK);
-  return `MUNGER · ${me||"My"} week (${fmtD(today())})\n\nCheck-ins\n${due.map(c=>`• ${c.name}${bizContact(c)?.name?` – ${bizContact(c).name}`:""} (${dueInfo(c).txt})`).join("\n")||"• None"}${kd.length?`\n\nPeople to check in with\n${kd.map(k=>`• ${k.name}${k.checkInNote?` – ${k.checkInNote}`:""} (${dueInfo(k).txt})`).join("\n")}`:""}\n\nCommitments\n${cm.map(x=>`• ${x.action}${x.due?` (by ${fmtD(x.due)})`:""}`).join("\n")||"• None"}${thx.length?`\n\nSay thank you\n${thx.map(k=>`• ${k.name}`).join("\n")}`:""}`;
+  return `MUSTER · ${me||"My"} week (${fmtD(today())})\n\nCheck-ins\n${due.map(c=>`• ${c.name}${bizContact(c)?.name?` – ${bizContact(c).name}`:""} (${dueInfo(c).txt})`).join("\n")||"• None"}${kd.length?`\n\nPeople to check in with\n${kd.map(k=>`• ${k.name}${k.checkInNote?` – ${k.checkInNote}`:""} (${dueInfo(k).txt})`).join("\n")}`:""}\n\nCommitments\n${cm.map(x=>`• ${x.action}${x.due?` (by ${fmtD(x.due)})`:""}`).join("\n")||"• None"}${thx.length?`\n\nSay thank you\n${thx.map(k=>`• ${k.name}`).join("\n")}`:""}`;
 }
 
 /* ---------- People ---------- */
@@ -254,7 +254,7 @@ function vSettings(){
   const p=[...S.partners]; p.push(""); while(p.length<4) p.push(""); const admin=S.me?.is_admin;
   const chs=S.chDraft||CHANNELS.map(c=>({id:c.id,label:c.label,kind:chKind(c),archived:!!c.archived}));
   return `<div class="ph"><div><h1>Team & settings</h1></div></div>
-  <div class="fsec">Munger team</div>
+  <div class="fsec">Muster team</div>
   <div class="fields">${p.map((n,i)=>`<div class="fld"><label for="p${i}">Team member ${i+1}</label><input id="p${i}" value="${esc(n)}" ${admin?"":"disabled"}></div>`).join("")}</div>
   ${admin?`<div style="margin-top:10px"><button class="btn block" data-act="save-partners">Save team names</button></div>`:""}
   <div class="fsec">Deal-flow channels</div>
@@ -270,7 +270,7 @@ function vSettings(){
   <div class="fields"><div class="fld"><label for="voiceLang">Language I speak my notes in</label><select id="voiceLang">${opts([{v:"en-ZA",l:"English (South Africa)"},{v:"af-ZA",l:"Afrikaans"}],voiceLang())}</select></div></div>
   <p class="tag" style="margin:6px 2px 0">If the Speak button doesn't work on your phone, tap the microphone on your keyboard: it does the same.</p>
   <div class="fsec">Privacy (POPIA)</div>
-  <div class="card box" style="font-size:14.5px;gap:6px"><div>We keep business contact details of people we know, for building relationships, financing and recruitment. Only the Munger team can see them.</div><div>If someone asks us not to contact them, open their profile, tap Edit and tick <b>Do not contact</b>. If they ask to be removed, delete their profile. Every edit is recorded with who made it and when.</div><div class="tag">Have your attorney confirm this notice before wider use.</div></div>
+  <div class="card box" style="font-size:14.5px;gap:6px"><div>We keep business contact details of people we know, for building relationships, financing and recruitment. Only the Muster team can see them.</div><div>If someone asks us not to contact them, open their profile, tap Edit and tick <b>Do not contact</b>. If they ask to be removed, delete their profile. Every edit is recorded with who made it and when.</div><div class="tag">Have your attorney confirm this notice before wider use.</div></div>
   <div class="fsec">Your login</div>
   <div class="fields"><div class="fld"><label for="newPw">New password</label><input id="newPw" type="password" autocomplete="new-password" placeholder="At least 8 characters"></div></div>
   <div style="margin-top:10px;display:grid;gap:10px"><button class="btn block" data-act="change-pw">Change password</button><button class="btn block danger" data-act="sign-out">Sign out</button></div>`;
@@ -536,7 +536,7 @@ function dealForm(id, preset){
   <div class="nofin"><div class="fsec">Who brought it to us?</div>
   <div class="fields"><div class="fld"><label for="sChannel">Source</label><select id="sChannel">${opts(activeChannels(src.channel).map(x=>({v:x.id,l:x.label})),src.channel,"Choose…")}</select></div><div id="srcExtra"></div></div>
   <div id="newContact"></div></div>
-  <div class="fsec">Munger</div>
+  <div class="fsec">Muster</div>
   <div class="fields">
     <div class="fld"><label for="cPartner">Brought in by (our team)</label><select id="cPartner">${opts(S.partners,c.partner,"Unassigned")}</select></div>${respFields(c,!id)}
     <div class="fld nofin"><label for="cStage">Stage</label><select id="cStage">${opts(STAGES.map(s=>({v:s.id,l:s.label})),stageOf(c.status).id)}</select></div>
@@ -655,7 +655,7 @@ document.addEventListener("click", async e=>{
     case "new-talent": contactForm(null,{talent:{on:true}}); break;
     case "tal-role": S.tal.role=k; render(); break;
     case "near-rad": S.near.radius=Number(k); render(); break;
-    case "near-gps": if(!navigator.geolocation){ toast("Location isn't available on this device"); break; } toast("Finding you…"); navigator.geolocation.getCurrentPosition(p=>{ const pt={lat:p.coords.latitude,lng:p.coords.longitude}; let best=null; GAZ.forEach(g=>{ const d=distKm(pt,g); if(!best||d<best.d) best={g,d}; }); S.near={...S.near, pt, town:"", label: best? `you (near ${best.g.name})` : "you"}; render(); }, err=>toast(err.code===1?"Allow location access for Munger in your phone settings":"Couldn't get your location"), {enableHighAccuracy:false, timeout:12000, maximumAge:300000}); break;
+    case "near-gps": if(!navigator.geolocation){ toast("Location isn't available on this device"); break; } toast("Finding you…"); navigator.geolocation.getCurrentPosition(p=>{ const pt={lat:p.coords.latitude,lng:p.coords.longitude}; let best=null; GAZ.forEach(g=>{ const d=distKm(pt,g); if(!best||d<best.d) best={g,d}; }); S.near={...S.near, pt, town:"", label: best? `you (near ${best.g.name})` : "you"}; render(); }, err=>toast(err.code===1?"Allow location access for Muster in your phone settings":"Couldn't get your location"), {enableHighAccuracy:false, timeout:12000, maximumAge:300000}); break;
     case "copy-week": copyText(myWeekText()); break;
     case "thank": showModal(`${ovHead("Log a thank-you",`<button class="hbtn" data-act="close-modal">Cancel</button>`)}<div class="ovb"><div class="fields"><div class="fld"><label for="thxWhat">What did we do?</label><input id="thxWhat" placeholder="e.g. Dinner, bottle of wine, referral fee"></div></div><div style="margin-top:12px"><button class="btn primary block" data-act="thank-save" data-id="${esc(id)}">Save</button></div></div>`, true); break;
     case "thank-save": { const kk=S.contacts.get(id); const what=$("#thxWhat").value.trim()||"Thank-you"; if(await dbUpdate("contacts/"+id,{thanks:[...(kk.thanks||[]),{d:today(),by:await myName(),what}]})){ closeModal(); toast("Thank-you logged"); } break; }

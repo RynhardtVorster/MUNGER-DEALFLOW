@@ -42,7 +42,7 @@ document.addEventListener("click",e=>{ const t=e.target.closest('[data-act="like
 /* ================= Phase 28: everything added since the last target meeting – review so nothing is missed ================= */
 function lastMeetDate(){ const done=(S.meetings||[]).filter(m=>m.status==="done"&&m.held_on).map(m=>m.held_on).sort(); return done.length? done[done.length-1] : null; }
 function newSinceDate(){ const k=S.newP||"meet"; if(k==="30") return addDays(-30); if(k==="90") return addDays(-90); if(k==="date"&&S.newD) return S.newD; return lastMeetDate()||addDays(-30); }
-function newItems(since){ const ok=x=>(x.createdAt||"").slice(0,10)>=since; const setup=c=>["Munger setup","Munger"].includes(c.createdByName||"");
+function newItems(since){ const ok=x=>(x.createdAt||"").slice(0,10)>=since; const setup=c=>["Munger setup","Munger","Muster setup","Muster"].includes(c.createdByName||"");
   const by=(a,b)=>(b.x.createdAt||"").localeCompare(a.x.createdAt||"");
   return { biz:companies().filter(c=>isAcq(c)&&c.kind==="target"&&ok(c)&&!setup(c)).map(x=>({k:"company",x})).sort(by),
     ppl:contacts().filter(ok).map(x=>({k:"contact",x})).sort(by),

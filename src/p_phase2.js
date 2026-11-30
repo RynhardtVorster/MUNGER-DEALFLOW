@@ -301,7 +301,7 @@ function dealForm(id, preset){
   <div class="fsec">Who brought it to us?</div>
   <div class="fields"><div class="fld"><label for="sChannel">Source *</label><select id="sChannel">${opts(activeChannels(src.channel).map(x=>({v:x.id,l:x.label})),src.channel,"Choose…")}</select></div><div id="srcExtra"></div></div>
   <div id="newContact"></div>
-  <div class="fsec">Munger</div>
+  <div class="fsec">Muster</div>
   <div class="fields">
     <div class="fld"><label for="cPartner">Lead partner</label><select id="cPartner">${opts(S.partners,c.partner,"Unassigned")}</select></div>
     <div class="fld"><label for="cStage">Stage</label><select id="cStage">${opts(STAGES.map(s=>({v:s.id,l:s.label})),c.status)}</select></div>
@@ -544,7 +544,7 @@ function vMeeting(){
 function minutesText(m){
   const decs=(m.decisions||[]).map(d=>`• ${S.companies.get(d.companyId)?.name||"?"}: ${({chase:"CHASE",keep:"KEEP WARM",drop:"DROP",park:"PARK"})[d.decision]||d.decision}`).join("\n")||"• None";
   const cm=S.commitments.filter(c=>c.meetingId===m.id).map(c=>`• ${c.owner}: ${c.action}${c.due?` (by ${fmtD(c.due)})`:""}`).join("\n")||"• None";
-  return `MUNGER TARGET MEETING · ${fmtD(m.held_on)}\n\nDecisions\n${decs}\n\nCommitments\n${cm}${m.notes?`\n\nNotes\n${m.notes}`:""}`;
+  return `MUSTER TARGET MEETING · ${fmtD(m.held_on)}\n\nDecisions\n${decs}\n\nCommitments\n${cm}${m.notes?`\n\nNotes\n${m.notes}`:""}`;
 }
 async function decide(companyId, decision){
   const m=openMeeting(); const c=S.companies.get(companyId); if(!m||!c) return;
@@ -580,7 +580,7 @@ function netInfo(){
   const box=$("#netinfo"); if(!box) return; const n=G.sel; if(!n){ box.classList.remove("on"); return; }
   const links=G.edges.filter(e=>e.a===n||e.b===n).map(e=>({m:e.a===n?e.b:e.a,kind:e.kind}));
   let head="", extra="";
-  if(n.type==="p"){ const ppl=contacts().filter(k=>knowers(k).some(x=>x.partner===n.label)); head="Munger team"; extra=`<div class="tag">${["A","B","C"].map(t=>`${ppl.filter(k=>tierOf(k)===t).length} ${t}`).join(" · ")} · ${ppl.filter(k=>knowers(k).some(x=>x.partner===n.label&&x.relation==="friend")).length} friends · ${companies().filter(c=>c.partner===n.label).length} deals led</div>`; }
+  if(n.type==="p"){ const ppl=contacts().filter(k=>knowers(k).some(x=>x.partner===n.label)); head="Muster team"; extra=`<div class="tag">${["A","B","C"].map(t=>`${ppl.filter(k=>tierOf(k)===t).length} ${t}`).join(" · ")} · ${ppl.filter(k=>knowers(k).some(x=>x.partner===n.label&&x.relation==="friend")).length} friends · ${companies().filter(c=>c.partner===n.label).length} deals led</div>`; }
   if(n.type==="k"){ const k=S.contacts.get(n.id.slice(2)); head=`${n.tier} · ${TIERS[n.tier].label}`; extra=k?`<div class="tag">${esc(workLine(k))}</div><div class="tag">Known by ${esc(knowsTxt(k)||"nobody yet")}</div>`:""; }
   if(n.type==="c"){ const c=S.companies.get(n.id.slice(2)); head="Business"; extra=c?`<div>${stagePill(c.status)}</div><div class="tag">${peopleAt(c).length} people we know here</div>`:""; }
   const kindTxt={friend:"friend",network:"knows",works:"works at",referred:"introduced",lead:"lead partner"};

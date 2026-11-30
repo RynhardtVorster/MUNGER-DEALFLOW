@@ -1,4 +1,4 @@
-# Munger Deal Flow – source
+# Muster Deal Flow – source
 
 The live app (`../index.html`) is built from these parts. Edit the parts, then:
 

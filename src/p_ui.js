@@ -78,7 +78,7 @@ function ovHead(title, left, right){ return `<div class="ovh">${left||`<button c
 /* ---------------- Shell ---------------- */
 const TABS=[["today","Today","home"],["people","People","people"],["+","",""],["partners","Partners","bank"],["businesses","Businesses","biz"]];
 const RAIL=[["today","Today","home"],["ask","Ask the network","spark"],["people","People","people"],["businesses","Businesses","biz"],["partners","Partners","bank"],["talent","Talent bench","star"],["checkins","Check-ins","cal"],["meeting","Target meetings","flag"],["network","Network map","net"],["near","Map","pin"],["lists","Mail lists","send"],["settings","Team & settings","gear"]];
-const TITLES={near:"MAP",partners:"PARTNERS",funders:"PARTNERS",talent:"TALENT",ask:"ASK",meeting:"MEETING",today:"MUNGER",people:"PEOPLE",businesses:"BUSINESSES",more:"MORE",checkins:"CHECK-INS",network:"NETWORK",import:"IMPORT",lists:"MAIL LISTS",settings:"SETTINGS"};
+const TITLES={near:"MAP",partners:"PARTNERS",funders:"PARTNERS",talent:"TALENT",ask:"ASK",meeting:"MEETING",today:"MUSTER",people:"PEOPLE",businesses:"BUSINESSES",more:"MORE",checkins:"CHECK-INS",network:"NETWORK",import:"IMPORT",lists:"MAIL LISTS",settings:"SETTINGS"};
 const VIEWFN=()=>({others:vOthers,near:vNear,partners:vPartners,funders:vPartners,talent:vTalent,ask:vAsk,meeting:vMeeting,today:vToday,people:vPeople,businesses:vBusinesses,more:vMore,checkins:vCheckins,network:vNetwork,import:vPeople,lists:vLists,settings:vSettings,channels:()=>vChannels(),new:()=>vNew()});
 function currentView(){ const v=(location.hash||"").replace("#",""); return TITLES[v]? v : "today"; }
 function render(){
@@ -87,7 +87,7 @@ function render(){
   const due=S.me? [...companies().filter(isOpen),...peopleCheckins(false)].filter(c=>{const n=daysUntil(c.nextCheckIn); return n!==null&&n<=7;}).length : 0;
   const tabOf = v => v==="new"? "today" : v==="channels"? "businesses" : ["checkins","network","import","lists","settings","meeting","talent","more"].includes(v)? "" : v==="others"? "businesses" : v==="funders"? "partners" : v==="near"? "today" : v==="ask"? "today" : v;
   $("#tabbar").innerHTML=TABS.map(([id,l,i])=> id==="+"? `<button class="plus" data-act="capture" aria-label="Capture a person or business">${ic("plus",26)}</button>` : `<a href="#${id}" class="${tabOf(S.view)===id?"on":""}">${ic(i,24)}<span>${l}</span>${id==="today"&&todayBadge()?`<span class="dot">${todayBadge()>9?"9+":todayBadge()}</span>`:""}</a>`).join("");
-  $("#rail").innerHTML=`<div class="brand"><svg viewBox="0 0 1000 836" aria-hidden="true"><polygon points="0,64 97,0 500,258 903,0 1000,64 1000,722 814,836 814,146 500,378 186,146 186,836 0,722"/></svg><b>MUNGER</b><span>All roads lead to Munger.</span></div>
+  $("#rail").innerHTML=`<div class="brand"><svg viewBox="0 0 1000 836" aria-hidden="true"><polygon points="0,64 97,0 500,258 903,0 1000,64 1000,722 814,836 814,146 500,378 186,146 186,836 0,722"/></svg><b>MUSTER</b><span>All roads lead to Muster.</span></div>
    <button class="cap" data-act="capture">${ic("plus",20)} Capture</button>
    ${RAIL.map(([id,l,i])=>`<a class="nav ${S.view===id?"on":""}" href="#${id}">${ic(i,20)}<span>${l}</span>${id==="today"&&todayBadge()?`<span class="dot">${todayBadge()>9?"9+":todayBadge()}</span>`:""}</a>`).join("")}
    <div class="foot">${S.me?`${esc(S.me.name||S.me.email)} · ${S.companies.size} businesses · ${S.contacts.size} people`:""}</div>`;
@@ -105,8 +105,8 @@ function installDismissed(){ try{ return localStorage.getItem("munger-install-hi
 function banner(){
   let out="";
   if(S.stale) out+=`<div class="notice err"><span>Couldn't reach the database. What you see may be out of date.</span><button class="btn sm" data-act="reload">Retry</button></div>`;
-  if(S.session && S.loaded.settings && !S.me) out+=`<div class="notice"><span>Your login isn't on the Munger team yet. Ask Rynhardt to add you.</span></div>`;
-  if(S.me && S.view==="today" && !isStandalone() && !installDismissed()) out+=`<div class="notice"><span><b>Add Munger to your home screen.</b> ${/iphone|ipad|ipod/i.test(navigator.userAgent)?"In Safari tap Share, then “Add to Home Screen”.":"Open the browser menu ⋮ and tap “Install app”."}</span><button class="btn sm" data-act="dismiss-install">Done</button></div>`;
+  if(S.session && S.loaded.settings && !S.me) out+=`<div class="notice"><span>Your login isn't on the Muster team yet. Ask Rynhardt to add you.</span></div>`;
+  if(S.me && S.view==="today" && !isStandalone() && !installDismissed()) out+=`<div class="notice"><span><b>Add Muster to your home screen.</b> ${/iphone|ipad|ipod/i.test(navigator.userAgent)?"In Safari tap Share, then “Add to Home Screen”.":"Open the browser menu ⋮ and tap “Install app”."}</span><button class="btn sm" data-act="dismiss-install">Done</button></div>`;
   return out;
 }
 
@@ -261,7 +261,7 @@ function vLists(){
 function vSettings(){
   const p=[...S.partners]; p.push(""); while(p.length<4) p.push(""); const admin=S.me?.is_admin;
   return `<div class="ph"><div><h1>Team & settings</h1></div></div>
-  <div class="fsec">Munger partners</div>
+  <div class="fsec">Muster partners</div>
   <div class="fields">${p.map((n,i)=>`<div class="fld"><label for="p${i}">Partner ${i+1}</label><input id="p${i}" value="${esc(n)}" ${admin?"":"disabled"}></div>`).join("")}</div>
   ${admin?`<div style="margin-top:10px"><button class="btn block" data-act="save-partners">Save partner names</button></div>`:""}
   <div class="fsec">Team logins</div>
@@ -273,7 +273,7 @@ function vSettings(){
   <div class="fields"><div class="fld"><label for="newPw">New password</label><input id="newPw" type="password" autocomplete="new-password" placeholder="At least 8 characters"></div></div>
   <div style="margin-top:10px;display:grid;gap:10px"><button class="btn block" data-act="change-pw">Change password</button><button class="btn block danger" data-act="sign-out">Sign out</button></div>`;
 }
-function tempPw(){ const a="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789"; const r=crypto.getRandomValues(new Uint8Array(8)); return "Munger-"+[...r].map(x=>a[x%a.length]).join(""); }
+function tempPw(){ const a="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789"; const r=crypto.getRandomValues(new Uint8Array(8)); return "Muster-"+[...r].map(x=>a[x%a.length]).join(""); }
 
 /* ---------------- Detail sheet ---------------- */
 function renderSheet(){
@@ -360,7 +360,7 @@ function dealForm(id, preset){
   <div class="fsec">Who brought it to us?</div>
   <div class="fields"><div class="fld"><label for="sChannel">Source *</label><select id="sChannel">${opts(CHANNELS.map(x=>({v:x.id,l:x.label})),src.channel,"Choose…")}</select></div><div id="srcExtra"></div></div>
   <div id="newContact"></div>
-  <div class="fsec">Munger</div>
+  <div class="fsec">Muster</div>
   <div class="fields">
     <div class="fld"><label for="cPartner">Lead partner</label><select id="cPartner">${opts(S.partners,c.partner,"Unassigned")}</select></div>
     <div class="fld"><label for="cStage">Stage</label><select id="cStage">${opts(STAGES.map(s=>({v:s.id,l:s.label})),c.status)}</select></div>
@@ -419,7 +419,7 @@ function autoNext(force){ const m=Number($("#cCad").value); const el=$("#cNext")
 function dupCheck(){
   const v=$("#cName").value.trim().toLowerCase(); const w=$("#dupWarn"); if(!v||v.length<3){ w.textContent=""; return; }
   const hit=companies().find(c=>c.id!==FORM.id && ((c.name||"").toLowerCase()===v || ((c.name||"").toLowerCase().includes(v) && v.length>5)));
-  w.innerHTML = hit? `Already in Munger: <a href="#" data-act="open-dup" data-id="${esc(hit.id)}">${esc(hit.name)}</a> · ${esc(STAGE[hit.status]?.label||"")}${hit.partner?` · ${esc(hit.partner)}`:""}` : "";
+  w.innerHTML = hit? `Already in Muster: <a href="#" data-act="open-dup" data-id="${esc(hit.id)}">${esc(hit.name)}</a> · ${esc(STAGE[hit.status]?.label||"")}${hit.partner?` · ${esc(hit.partner)}`:""}` : "";
 }
 async function submitDeal(){
   const name=$("#cName").value.trim(); if(!name){ toast("Add the business name"); $("#cName").focus(); return; }
@@ -484,7 +484,7 @@ function contactForm(id, preset){
     <div class="fld"><label for="kLang">Speaks</label><select id="kLang">${opts(LANG_OPTS,k.language||"af")}</select></div>
     <div class="fld"><label for="kProv">Province</label><select id="kProv">${opts(PROVINCES,k.province,"Choose…")}</select></div>
     <div class="fld"><label for="kTown">Town / area / sector they know</label><input id="kTown" value="${esc(k.town)}"></div>
-    <div class="fld" id="kOwnsWrap" ${tier==="A"?"":"hidden"}><label for="kOwns">Their business in Munger</label><select id="kOwns">${opts(comps.map(c=>({v:c.id,l:c.name})),k.ownsCompanyId,"Not added yet")}</select></div>
+    <div class="fld" id="kOwnsWrap" ${tier==="A"?"":"hidden"}><label for="kOwns">Their business in Muster</label><select id="kOwns">${opts(comps.map(c=>({v:c.id,l:c.name})),k.ownsCompanyId,"Not added yet")}</select></div>
     <div class="fld"><label for="kNotes">Notes</label><textarea id="kNotes" placeholder="How we know them, who they know…">${esc(k.notes)}</textarea></div>
    </div>
   </details>
@@ -496,7 +496,7 @@ function contactDupCheck(){
   const w=$("#kDup"); if(!w) return;
   const nm=$("#kName").value.trim().toLowerCase(), cell=phoneKey($("#kCell").value), em=($("#kEmail")?.value||"").trim().toLowerCase();
   const hit=contacts().find(c=>c.id!==FORM.id && ((nm.length>3&&(c.name||"").toLowerCase()===nm) || (cell&&phoneKey(c.cell)===cell) || (em&&(c.email||"").toLowerCase()===em)));
-  w.innerHTML=hit?`Already in Munger: <a href="#" data-act="open-dup-contact" data-id="${esc(hit.id)}">${esc(hit.name)}</a>${hit.partner?` (${esc(hit.partner)}'s network)`:""}. Agree who calls so nobody calls twice.`:"";
+  w.innerHTML=hit?`Already in Muster: <a href="#" data-act="open-dup-contact" data-id="${esc(hit.id)}">${esc(hit.name)}</a>${hit.partner?` (${esc(hit.partner)}'s network)`:""}. Agree who calls so nobody calls twice.`:"";
 }
 async function submitContact(){
   const name=$("#kName").value.trim(); if(!name){ toast("Add a name"); $("#kName").focus(); return; }
@@ -631,7 +631,7 @@ async function importFromPhone(){
   catch(e){ toast("Couldn't open your contacts"); }
 }
 function impVisible(){ const I=S.imp; const q=I.q.trim().toLowerCase(); return I.rows.filter(r=>(!I.hideExisting||!r.exists) && (!q || [r.name,r.cell,r.email,r.firm].join(" ").toLowerCase().includes(q))); }
-function impRow(r){ const t=S.imp.tags[r.i]||""; return `<div class="imp-row ${r.exists?"exists":""}" data-row="${r.i}"><div class="main"><div class="t1">${esc(r.name)}</div><div class="t2">${esc(r.exists?"Already in Munger":[r.firm,r.cell,r.email].filter(Boolean).join(" · ")||"No number")}</div></div>${r.exists?"":`<div class="tagbtns">${["A","B","C","D"].map(x=>`<button class="${x}${t===x?" on":""}" data-act="imp-tag" data-i="${r.i}" data-k="${x}" aria-label="Tag ${esc(r.name)} as ${x}">${x}</button>`).join("")}</div>`}</div>`; }
+function impRow(r){ const t=S.imp.tags[r.i]||""; return `<div class="imp-row ${r.exists?"exists":""}" data-row="${r.i}"><div class="main"><div class="t1">${esc(r.name)}</div><div class="t2">${esc(r.exists?"Already in Muster":[r.firm,r.cell,r.email].filter(Boolean).join(" · ")||"No number")}</div></div>${r.exists?"":`<div class="tagbtns">${["A","B","C","D"].map(x=>`<button class="${x}${t===x?" on":""}" data-act="imp-tag" data-i="${r.i}" data-k="${x}" aria-label="Tag ${esc(r.name)} as ${x}">${x}</button>`).join("")}</div>`}</div>`; }
 function impCount(){ return Object.values(S.imp.tags).filter(Boolean).length; }
 function impListHTML(){ const vis=impVisible(); const shown=vis.slice(0,S.imp.shown); return shown.length? `<div class="group">${shown.map(impRow).join("")}</div>${vis.length>shown.length?`<div style="text-align:center;margin:14px 0"><button class="btn sm" data-act="imp-more">Show more (${vis.length-shown.length} left)</button></div>`:""}` : `<div class="card empty">No contacts match.</div>`; }
 function vImport(){
@@ -647,12 +647,12 @@ function vImport(){
   <div style="margin-top:10px"><button class="btn block" data-act="imp-paste">Use this list</button></div>
   <div class="fsec">How to get your contacts file</div>
   <div class="card box howto">
-   ${ios?"":""}<div><b>iPhone</b><ol style="margin:4px 0 0;padding-left:18px"><li>On a computer, go to <b>icloud.com/contacts</b> and sign in.</li><li>Select all (Ctrl/Cmd + A), click the share icon, then <b>Export vCard</b>.</li><li>Open Munger on that computer and upload the file here.</li></ol></div>
+   ${ios?"":""}<div><b>iPhone</b><ol style="margin:4px 0 0;padding-left:18px"><li>On a computer, go to <b>icloud.com/contacts</b> and sign in.</li><li>Select all (Ctrl/Cmd + A), click the share icon, then <b>Export vCard</b>.</li><li>Open Muster on that computer and upload the file here.</li></ol></div>
    <div><b>Android</b><ol style="margin:4px 0 0;padding-left:18px"><li>${hasPicker?"Easiest: use <b>Choose from this phone</b> above.":"Open <b>Contacts</b> → menu → <b>Settings</b> → <b>Export</b> to a .vcf file."}</li><li>Or go to <b>contacts.google.com</b> → <b>Export</b> → Google CSV.</li></ol></div>
    <div><b>Excel or Outlook</b> · Save the sheet as <b>CSV</b> with columns like Name, Mobile, Email, Company.</div>
   </div>`;
   const tagged=impCount(); const vis=impVisible(); const ex=I.rows.filter(r=>r.exists).length;
-  return `<div class="ph"><div><h1>Tag who matters</h1><p>${I.rows.length} contacts from ${esc(I.source)}${ex?` · ${ex} already in Munger`:""}. Tap A, B or C; skip everyone else.</p></div></div>
+  return `<div class="ph"><div><h1>Tag who matters</h1><p>${I.rows.length} contacts from ${esc(I.source)}${ex?` · ${ex} already in Muster`:""}. Tap A, B or C; skip everyone else.</p></div></div>
   <div class="card box" style="margin-bottom:12px;gap:6px"><div style="display:flex;gap:14px;flex-wrap:wrap">${["A","B","C","D"].map(t=>`<span style="display:flex;gap:8px;align-items:center;font-size:14px"><span class="avatar ${t}" style="width:26px;height:26px;font-size:12px;font-family:var(--display)">${t}</span>${esc(TIERS[t].label)}</span>`).join("")}</div></div>
   <div class="fields" style="margin-bottom:12px"><div class="fld"><label for="impPartner">Whose network are they in (our team)?</label><select id="impPartner">${opts(S.partners,I.partner)}</select></div><div class="fld"><label for="impRel">How do you know most of them?</label><select id="impRel">${opts(Object.entries(RELS).map(([v,l])=>({v,l})),I.rel||"business")}</select></div><div class="fld"><label for="impLang">Most of them speak</label><select id="impLang">${opts(LANG_OPTS,I.lang)}</select></div></div>
   <div class="search">${ic("search",20)}<input id="impQ" type="search" placeholder="Search ${I.rows.length} contacts…" value="${esc(I.q)}" autocomplete="off" aria-label="Search imported contacts"></div>
@@ -696,7 +696,7 @@ document.addEventListener("click", async e=>{
     case "add-member": { const name=$("#mName").value.trim(), email=$("#mEmail").value.trim(), pw=$("#mPw").value.trim(); if(!name||!email){ toast("Enter a name and email"); break; }
       const {error}=await sb.rpc("add_member",{p_email:email,p_name:name,p_password:pw,p_admin:$("#mAdmin").checked}); if(error){ toast(error.message); break; }
       await loadMembers(); if(!S.partners.includes(name)){ const ps=S.partners.filter(p=>!/^Partner \d$/.test(p)); ps.push(name); await dbSet("settings/team",{partners:ps}); }
-      showOut("Send this to "+name, `Munger app: ${location.origin+location.pathname}\nEmail: ${email.toLowerCase()}\nPassword: ${pw}\n\nOpen the link on your phone, sign in, then add it to your home screen.`); break; }
+      showOut("Send this to "+name, `Muster app: ${location.origin+location.pathname}\nEmail: ${email.toLowerCase()}\nPassword: ${pw}\n\nOpen the link on your phone, sign in, then add it to your home screen.`); break; }
     case "remove-member": { const m=S.members.find(x=>x.user_id===id); confirmBox("Remove team member?", `${m?.name||m?.email} will no longer be able to sign in. Their records stay.`, "Remove", async()=>{ const {error}=await sb.rpc("remove_member",{p_user_id:id}); if(error) toast(error.message); else { toast("Removed"); await loadMembers(); } closeModal(); }); break; }
     case "save-partners": { const p=[...Array(12).keys()].map(i=>$("#p"+i)?.value.trim()).filter(Boolean); if(await dbSet("settings/team",{partners:p})) toast("Partners saved"); break; }
     case "new-deal-from": ownerDealForm(id); break;
