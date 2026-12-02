@@ -592,7 +592,7 @@ select.need{outline:2px solid var(--warn);outline-offset:1px}
 <script src="supabase.js"></script>
 <script>
 "use strict";
-const APP_V="v86";
+const APP_V="v87";
 /* ---------------- Reference data ---------------- */
 const STAGES = [
   {id:"network", label:"Prospect – we'd look at it", group:"network"},
@@ -4192,7 +4192,7 @@ function applyLocal(table,chain){
 }
 let offToldAt=0;
 function queueOp(table,chain){
-  const L=outbox(); L.push({table,chain,at:Date.now()}); setOutbox(L); applyLocal(table,chain);
+  const L=outbox(); L.push({table,chain,at:Date.now(),uid:S.uid||offRead(OFF.u)||""}); setOutbox(L); applyLocal(table,chain);
   if(Date.now()-offToldAt>20000){ offToldAt=Date.now(); setTimeout(()=>toast("Saved on this phone – it syncs when you have signal"),50); }
   try{ reloadSoon(table); }catch(_){}
 }
@@ -4224,7 +4224,7 @@ async function flushOutbox(manual){
   let sess=null; try{ sess=(await sb.auth.getSession())?.data?.session||null; }catch(_){}
   if(!sess){ if(manual) toast("Sign in again to sync your offline changes"); if(manual||S.offAuth) showLogin(true); return; }
   flushing=true; let done=0, failed=0;
-  try{ for(;;){ const L=outbox(); if(!L.length) break; const op=L[0]; let r; try{ r=await buildQ(op.table,op.chain); }catch(e){ r={error:e}; }
+  try{ for(;;){ const L=outbox(); if(!L.length) break; const op=L[0]; if(op.uid && op.uid!==sess.user.id){ console.warn("Dropped an offline change made by another login"); failed++; setOutbox(outbox().slice(1)); continue; } let r; try{ r=await buildQ(op.table,op.chain); }catch(e){ r={error:e}; }
       if(r && r.error && isNetErr(r.error)){ setNet(false); break; }
       if(r && r.error){ failed++; console.warn("Offline change could not be saved",r.error,op); } else done++;
       setOutbox(outbox().slice(1)); } }
@@ -4245,7 +4245,7 @@ init=async function(){
   let session=null; try{ session=(await sb.auth.getSession())?.data?.session||null; }catch(_){}
   if(session){ S.session=session; S.uid=session.user.id; offWrite(OFF.u,S.uid); showLogin(false); startData(); return; }
   const uid=offRead(OFF.u);
-  if(uid && !navigator.onLine){ S.uid=uid; S.offAuth=true; showLogin(false); startData(); return; }
+  if(uid && !navigator.onLine && storedLoginUid()===uid && offRead("munger.owner")===uid){ S.uid=uid; S.offAuth=true; showLogin(false); startData(); return; }
   showLogin(true);
 };
 sb.auth.onAuthStateChange((ev,session)=>{ if(session?.user?.id){ offWrite(OFF.u,session.user.id); if(S.offAuth){ S.offAuth=false; } } });
@@ -5663,6 +5663,29 @@ document.addEventListener("click",e=>{ const t=e.target.closest('[data-act="new2
   return h; }catch(err){ console.warn(err); return h; } }; }
 { const base=vMore; vMore=function(){ const h=base(); const it=`<a class="rowi" href="#new"><span class="avatar biz">${ic("plus",20)}</span><span class="main"><span class="t1" style="display:block">New since the last meeting</span><span class="t2" style="display:block">Every business and person added – review so nothing is missed</span></span>${ic("chev",18).replace('class="ic"','class="ic chev"')}</a>`; const i=h.indexOf('<a class="rowi" href="#channels"'); return i<0? h : h.slice(0,i)+it+h.slice(i); }; }
 { const i=RAIL.findIndex(r=>r[0]==="channels"); RAIL.splice(i+1,0,["new","New since last meeting","plus"]); }
+
+/* ================= Phase 29 (security): nothing stays on the phone after signing out; one user's offline data and changes never reach another ================= */
+const LOCAL_KEEP=new Set(["munger-voice","munger-install-hint"]);
+function storedLoginUid(){ try{ for(const k of Object.keys(localStorage)){ if(/^sb-.+-auth-token$/.test(k)){ const v=JSON.parse(localStorage.getItem(k)||"null"); const u=v?.user?.id||v?.currentSession?.user?.id; if(u) return u; } } }catch(_){} return null; }
+function wipeLocal(alsoLogin){ try{ Object.keys(localStorage).forEach(k=>{ if(LOCAL_KEEP.has(k)) return; if(k.startsWith("munger.")||(alsoLogin&&/^sb-.+-auth-token/.test(k))) localStorage.removeItem(k); }); }catch(_){}
+  try{ sessionStorage.clear(); }catch(_){}
+  S.companies=new Map(); S.contacts=new Map(); S.members=[]; S.me=null; S.meetings=[]; S.commitments=[]; S.links=[]; S.connections=[]; }
+let wiping=false;
+async function secureSignOut(reason){ if(wiping) return; wiping=true; try{ await sb.auth.signOut(); }catch(_){} try{ await sb.auth.signOut({scope:"local"}); }catch(_){} wipeLocal(true); if(reason) try{ sessionStorage.setItem("musterMsg",reason); }catch(_){} location.replace(location.pathname); }
+/* the Sign out button: warn about changes not uploaded yet, then clear everything */
+document.addEventListener("click",e=>{ const t=e.target.closest('[data-act="sign-out"]'); if(!t) return; e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+  const n=outbox().length; if(n) confirmBox(`${n} change${n===1?"":"s"} not uploaded yet`,"Signing out removes everything stored on this device, including these changes. Connect to the internet first so they upload, or sign out anyway.","Sign out anyway",()=>secureSignOut());
+  else secureSignOut(); },true);
+/* signed out anywhere else (session ended, password changed, removed from the team): clear the device too */
+sb.auth.onAuthStateChange(ev=>{ if(ev==="SIGNED_OUT" && !wiping){ wipeLocal(true); } });
+/* a different login on this device: start clean, never show or upload the previous person's copy */
+{ const base=startData; startData=async function(){ const owner=offRead("munger.owner"); if(S.uid){ if(owner && owner!==S.uid){ wipeLocal(false); offWrite(OFF.u,S.uid); } offWrite("munger.owner",S.uid); } await base();
+  /* removed from the team: the server no longer lists this login as a member */
+  try{ if(navigator.onLine && S.uid && !S.offAuth){ const r=await sb.auth.getSession(); if(r?.data?.session){ const m=await sb.from("members").select("user_id").eq("user_id",S.uid); if(!m.error && !m.cached && Array.isArray(m.data) && m.data.length===0) secureSignOut("This login is no longer on the Muster team, so the data on this device was removed."); } } }catch(_){} }; }
+/* message after a forced sign-out */
+document.addEventListener("DOMContentLoaded",()=>{ try{ const m=sessionStorage.getItem("musterMsg"); if(m){ sessionStorage.removeItem("musterMsg"); const el=document.getElementById("lErr"); if(el) el.textContent=m; } }catch(_){} });
+/* offline with no saved login: say why the app won't open */
+{ const base=showLogin; showLogin=function(on){ base(on); if(on && !navigator.onLine){ const el=document.getElementById("lErr"); if(el && !el.textContent) el.textContent="You're offline. Connect to the internet to sign in – for safety, nothing is kept on this device after signing out."; } }; }
 
 init();
 if("serviceWorker" in navigator){ window.addEventListener("load",()=>{ navigator.serviceWorker.register("sw.js").then(reg=>{ document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") reg.update().catch(()=>{}); }); setInterval(()=>reg.update().catch(()=>{}),30*60*1000); }).catch(()=>{}); });

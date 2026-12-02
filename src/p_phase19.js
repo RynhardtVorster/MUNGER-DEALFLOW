@@ -40,7 +40,7 @@ function applyLocal(table,chain){
 }
 let offToldAt=0;
 function queueOp(table,chain){
-  const L=outbox(); L.push({table,chain,at:Date.now()}); setOutbox(L); applyLocal(table,chain);
+  const L=outbox(); L.push({table,chain,at:Date.now(),uid:S.uid||offRead(OFF.u)||""}); setOutbox(L); applyLocal(table,chain);
   if(Date.now()-offToldAt>20000){ offToldAt=Date.now(); setTimeout(()=>toast("Saved on this phone – it syncs when you have signal"),50); }
   try{ reloadSoon(table); }catch(_){}
 }
@@ -72,7 +72,7 @@ async function flushOutbox(manual){
   let sess=null; try{ sess=(await sb.auth.getSession())?.data?.session||null; }catch(_){}
   if(!sess){ if(manual) toast("Sign in again to sync your offline changes"); if(manual||S.offAuth) showLogin(true); return; }
   flushing=true; let done=0, failed=0;
-  try{ for(;;){ const L=outbox(); if(!L.length) break; const op=L[0]; let r; try{ r=await buildQ(op.table,op.chain); }catch(e){ r={error:e}; }
+  try{ for(;;){ const L=outbox(); if(!L.length) break; const op=L[0]; if(op.uid && op.uid!==sess.user.id){ console.warn("Dropped an offline change made by another login"); failed++; setOutbox(outbox().slice(1)); continue; } let r; try{ r=await buildQ(op.table,op.chain); }catch(e){ r={error:e}; }
       if(r && r.error && isNetErr(r.error)){ setNet(false); break; }
       if(r && r.error){ failed++; console.warn("Offline change could not be saved",r.error,op); } else done++;
       setOutbox(outbox().slice(1)); } }
@@ -93,7 +93,7 @@ init=async function(){
   let session=null; try{ session=(await sb.auth.getSession())?.data?.session||null; }catch(_){}
   if(session){ S.session=session; S.uid=session.user.id; offWrite(OFF.u,S.uid); showLogin(false); startData(); return; }
   const uid=offRead(OFF.u);
-  if(uid && !navigator.onLine){ S.uid=uid; S.offAuth=true; showLogin(false); startData(); return; }
+  if(uid && !navigator.onLine && storedLoginUid()===uid && offRead("munger.owner")===uid){ S.uid=uid; S.offAuth=true; showLogin(false); startData(); return; }
   showLogin(true);
 };
 sb.auth.onAuthStateChange((ev,session)=>{ if(session?.user?.id){ offWrite(OFF.u,session.user.id); if(S.offAuth){ S.offAuth=false; } } });
